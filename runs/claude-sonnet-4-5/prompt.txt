@@ -1,0 +1,53 @@
+
+You are an expert competitive programmer. 
+You will be provided with a problem statement, first analyze the problem, then provide your solution in C++. 
+Consider edge cases, time complexity, and space complexity. 
+Make sure your solution handles all constraints mentioned in the problem. 
+Your final solution should be a complete, compilable C++ program in a cpp codeblock.
+
+**Minimum Forbidden Jumps**
+
+A robot starts at gate $0$ and must reach gate $x$ on a straight line of numbered gates.
+
+In one move, it can advance by an integer distance $a$ such that:
+
+- $1 \le a \le m$
+- $a$ is **not** divisible by $k$ (i.e., $a \not\equiv 0 \pmod{k}$)
+
+For each test case, determine the **minimum number of moves** required to land **exactly** on gate $x$.
+
+It is guaranteed that reaching $x$ is always possible.
+
+**Input Format:-**
+
+The first line contains an integer $t$ — the number of test cases.  
+Each of the next $t$ lines contains three integers $x, k, m$.
+
+**Output Format:-**
+
+For each test case, print one integer — the minimum number of moves needed to reach exactly $x$.
+
+**Constraints:-**
+
+- $1 \le t \le 1000$
+- $1 \le x \le 10^{18}$
+- $2 \le k \le 10^9$
+- $1 \le m \le 10^9$
+
+**Examples:-**
+ - **Input:**
+```
+4
+10 3 4
+6 2 5
+11 5 6
+6 3 10
+```
+
+ - **Output:**
+```
+3
+2
+3
+2
+```

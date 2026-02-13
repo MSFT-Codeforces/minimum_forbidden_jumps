@@ -1,0 +1,55 @@
+## Corrections / clarifications
+- **Reachability is always guaranteed by the constraints**: since \(k \ge 2\), jump length \(1\) is never divisible by \(k\), and \(m \ge 1\), the robot can always do \(x\) jumps of length \(1\). So the “guaranteed possible” line is effectively redundant (but still worth testing against misinterpretations).
+- The allowed set is **often dense**, but can become **effectively sparse** in important regimes (notably \(k=2\) where only odds are allowed, or when \(m\) is small and removes a large fraction of candidates). Tests must include those sparse-like regimes.
+
+---
+
+## What to test and why (reasoning only)
+
+### 1) Input range boundaries
+Focus on extremes and boundary interactions:
+- **Minimum \(x\)** (e.g., \(x=1\)) across varied \((k,m)\), especially with **\(m=1\)** (only jump 1 exists) to validate base logic.
+- **Maximum \(x = 10^{18}\)** with:
+  - **\(m=1\)** (forces answer \(=x\); catches any looping / simulation attempts),
+  - **very large \(m\)** (ensures small-ish move count; tests 64-bit ceil division),
+  - **\(k=2\)** and **very large \(k\)** (different forbidden densities).
+- Boundary values around divisibility:
+  - **\(m=k-1\), \(m=k\), \(m=k+1\)** (first point where forbidden lengths start appearing).
+- **Max \(t=1000\)** with mixed parameter regimes to expose per-test heavy logic.
+
+### 2) Structural edge cases (structure of allowed jump set)
+Even without arrays, the “structure” is the set \(S=\{1,\dots,m\}\setminus\{k,2k,\dots\}\):
+- **No forbidden lengths**: \(m<k\). Then \(S\) is a full interval; many solutions should reduce to classic packing with size \(m\). This catches incorrect “always consider forbidden” logic.
+- **Largest length forbidden**: \(m \equiv 0 \pmod{k}\). Many implementations mistakenly treat \(m\) as usable; the true maximum usable becomes \(m-1\).
+- **Only a few forbidden lengths**: \(k\) large and \(m\) just above \(k\) (almost all lengths allowed except one or two). Good for testing whether solutions incorrectly assume “nearly all lengths ⇒ always achievable with the lower bound.”
+- **Highly constrained residue class**: \(k=2\).
+  - Only odd jumps allowed ⇒ **parity constraints** appear (sum of \(n\) odd numbers has parity \(n\)).
+  - Also include very small \(m\) where the allowed set collapses to \(\{1\}\).
+- **Targets that are themselves forbidden lengths** (i.e., \(x\) divisible by \(k\) and \(x \le m\)): catches solutions that assume “1 move if \(x \le m\)” without checking the divisibility restriction.
+
+### 3) Stress conditions (worst-case for performance/logic)
+These aim to break DP/BFS and overcomplicated modular-state approaches:
+- **Huge \(x\) with small \(m\)**: forces enormous answer; any step-by-step simulation will time out.
+- **Huge \(k\)**: breaks any approach iterating over residues modulo \(k\) (since \(k\) can be \(10^9\)).
+- **Small \(k\) with large \(m\) and \(x\)**: many forbidden values exist, and arithmetic must remain exact; stresses adjustment logic at scale.
+- **Worst-case “remainder patterns”**: pick \(x\) such that naive “use max jump repeatedly” leaves a remainder that is a forbidden multiple of \(k\), forcing careful redistribution.
+
+### 4) Common implementation mistakes to target
+Design cases to expose these specific wrong assumptions:
+- **Greedy without backtracking** can fail:
+  - It may pick the maximum allowed repeatedly, but the final remainder may be forbidden; a valid decomposition with the *same number of moves* exists using smaller earlier jumps, so naive greedy can overestimate.
+- **Assuming the answer is always** \(\left\lceil \dfrac{x}{L} \right\rceil\) where \(L\) is the maximum allowed jump:
+  - This lower bound is not always achievable with the forbidden-hole structure; there are cases where **even with \(n\ge 2\)** the set of sums of \(n\) allowed numbers has gaps, so the true minimum is \(> \lceil x/L\rceil\).
+  - Parity-driven failures are especially common for \(k=2\).
+- **Mistaking the rule** (“cannot land on multiples of \(k\)” vs “cannot jump a multiple of \(k\)”):
+  - Include cases where \(x\) is a multiple of \(k\) but is reachable easily (to catch this misread).
+- **Overflow and precision**:
+  - Avoid floating point for ceilings (double loses integer precision near \(10^{18}\)).
+  - Watch for overflow in intermediate computations like \(n \cdot m\) if someone multiplies large values; require 128-bit in some languages or careful rearrangement.
+
+### 5) Invalid input
+Not applicable here: constraints are tight and always valid; reachability is inherently ensured because jump length \(1\) is always allowed.
+
+---
+
+If you want the next step, I can propose a compact set of concrete testcases that systematically covers all these regimes (including “greedy fails but optimum unchanged,” “lower bound unattainable,” parity traps, and divisibility-at-the-boundary cases).

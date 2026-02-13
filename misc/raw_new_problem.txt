@@ -1,0 +1,165 @@
+## Problem: Bounded Non-Multiple Jumps
+
+A grasshopper starts at position `0` on the number line and wants to reach exactly position `x` (to the right).
+
+In one move it may jump an integer distance `a` such that:
+
+- `1 ≤ a ≤ m`
+- `a` is **not divisible** by `k`
+
+For each test case, output the **minimum number of moves** needed to reach exactly `x`.
+
+### Input Format
+- The first line contains an integer `t` (`1 ≤ t ≤ 1000`) — the number of test cases.
+- Each of the next `t` lines contains three integers `x, k, m`  
+  (`1 ≤ x ≤ 10^18`, `2 ≤ k ≤ 10^9`, `1 ≤ m ≤ 10^9`).
+
+### Output Format
+For each test case, print one integer — the minimum number of moves.
+
+---
+
+## Editorial
+
+Let the set of allowed jump lengths be:
+\[
+A = \{a \in \mathbb{Z} \mid 1 \le a \le m,\ a \not\equiv 0 \pmod k\}.
+\]
+Since \(1 \in A\) for every \(k \ge 2\), a solution always exists.
+
+### Step 1: The maximum allowed jump length
+Let
+- \(M\) be the maximum integer \(\le m\) that is **not** divisible by \(k\).
+
+Then:
+- If \(m \bmod k \ne 0\), \(M = m\).
+- Otherwise \(M = m-1\) (and \(m-1\) is never divisible by \(k\)).
+
+So every move is at most \(M\).
+
+### Step 2: A lower bound on the answer
+With \(n\) moves, the maximum reachable distance is \(nM\). Therefore the minimum possible moves satisfy:
+\[
+n_0 = \left\lceil \frac{x}{M} \right\rceil.
+\]
+The answer is always either \(n_0\) or \(n_0+1\).
+
+Define the deficit:
+\[
+d = n_0 \cdot M - x, \quad 0 \le d \le M-1.
+\]
+
+---
+
+## Case A: \(n_0 = 1\)
+Then \(x \le M\).
+
+- If \(x \not\equiv 0 \pmod k\), we can jump \(x\) in one move, so answer is `1`.
+- Otherwise one move is impossible, but two moves always work: \(1 + (x-1) = x\), and neither is divisible by \(k\).  
+  So answer is `2`.
+
+---
+
+## Case B: \(n_0 \ge 2\)
+
+### Subcase B1: \(k = 2\)
+Allowed lengths are exactly the **odd** integers in \([1, m]\). Hence \(M\) is odd.
+
+- The sum of \(n\) odd numbers has parity \(n\).
+- So reaching \(x\) in exactly \(n_0\) moves is possible **iff** \(x \equiv n_0 \pmod 2\).
+
+Since \(d = n_0 M - x\) and \(n_0M\) has parity \(n_0\), this condition is equivalent to \(d\) being even.
+
+Therefore:
+- If \(d\) is even, answer is \(n_0\),
+- else answer is \(n_0+1\) (parity flips, and a construction always exists because we can start from all 1’s and distribute the remaining even amount in steps of 2 without exceeding \(M\)).
+
+### Subcase B2: \(k \ge 3\)
+We show when \(n_0\) moves are possible.
+
+Use \(n_0-2\) jumps of length \(M\) (valid), and let the remaining two jumps be \(a\) and \(b\). Their sum must be:
+\[
+a + b = x - (n_0-2)M = 2M - d.
+\]
+So we need \(a, b \in [1, M]\), neither divisible by \(k\), with \(a+b = 2M-d\).
+
+Try these pairs:
+
+1) If \(M-d \not\equiv 0 \pmod k\), choose:
+- \(a = M\),
+- \(b = M-d\).
+Both are valid, so \(n_0\) moves are possible.
+
+2) Otherwise \(M-d \equiv 0 \pmod k\):
+- If \(M \not\equiv 1 \pmod k\), then \(M-1 \not\equiv 0 \pmod k\). Choose:
+  - \(a = M-1\),
+  - \(b = M-d+1\).
+  Here \(b \equiv 1 \pmod k\), so it’s also valid.
+
+- If \(M \equiv 1 \pmod k\):
+  - If \(d = 1\), then the only way to reduce \(M\) by total 1 in \(n_0\) moves would require a jump of length \(M-1\), but \(M-1 \equiv 0 \pmod k\) is forbidden. Thus \(n_0\) moves are impossible.
+  - If \(d \ge 2\), choose:
+    - \(a = M-2\) (since \(M-2 \equiv -1 \not\equiv 0 \pmod k\)),
+    - \(b = M-d+2\) (since \(M-d \equiv 0\), so \(b \equiv 2 \not\equiv 0 \pmod k\) and \(k\ge3\)).
+    Both are valid, so \(n_0\) moves are possible.
+
+So for \(k \ge 3\), the **only** time \(n_0\) moves are impossible is:
+- \(d = 1\) and \(M \bmod k = 1\).
+
+In that case, answer is \(n_0+1\); it’s always achievable (for example, use \(n_0-1\) moves of \(M\), plus \(1\) and \(M-2\)).
+
+---
+
+## Final Decision
+Compute \(M\), \(n_0\), and \(d\). Then:
+
+- If \(n_0 = 1\): answer is \(1\) if \(x \bmod k \ne 0\), else \(2\).
+- Else if \(k = 2\): answer is \(n_0\) if \(d\) is even, else \(n_0+1\).
+- Else (\(k \ge 3\)): answer is \(n_0+1\) iff \(d=1\) and \(M \bmod k = 1\), else \(n_0\).
+
+### Complexity
+\(O(1)\) per test case.
+
+---
+
+## Reference Implementation (C++17)
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    cin >> t;
+    while (t--) {
+        long long x, k, m;
+        cin >> x >> k >> m;
+
+        // Maximum allowed jump length (not divisible by k)
+        long long M = (m % k == 0 ? m - 1 : m);
+
+        long long n0 = (x + M - 1) / M; // ceil(x / M)
+
+        long long ans;
+        if (n0 == 1) {
+            ans = (x % k != 0) ? 1 : 2;
+        } else {
+            __int128 prod = (__int128)n0 * (__int128)M;
+            long long d = (long long)(prod - x); // 0..M-1, safe in long long
+
+            if (k == 2) {
+                ans = (d % 2 == 0) ? n0 : (n0 + 1);
+            } else {
+                ans = (d == 1 && (M % k) == 1) ? (n0 + 1) : n0;
+            }
+        }
+
+        cout << ans << "\n";
+    }
+
+    return 0;
+}
+```

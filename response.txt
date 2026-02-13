@@ -1,0 +1,122 @@
+**1. Problem Understanding**
+
+A robot starts at position $0$ and must reach exactly position $x$ using moves of integer length $a$.
+
+Each move length must satisfy:
+
+- $1 \le a \le m$
+- $a \not\equiv 0 \pmod{k}$ (equivalently, $k \nmid a$)
+
+For each test case $(x, k, m)$, output the minimum number of moves needed to reach exactly $x$. A solution is guaranteed to exist (notably, $a=1$ is always allowed because $k \ge 2$).
+
+**2. Optimal Approach**
+
+For a test case $(x, k, m)$:
+
+1. Compute the largest allowed stride length:
+   - If $m \bmod k \ne 0$, then $\text{maxAllowedStride} = m$
+   - Otherwise $\text{maxAllowedStride} = m - 1$
+
+2. Compute a tight lower bound on the number of moves:
+   $$
+   \text{minMovesLowerBound} = \left\lceil \frac{x}{\text{maxAllowedStride}} \right\rceil
+   $$
+
+3. Let the slack be:
+   $$
+   \text{slack} = \text{minMovesLowerBound} \cdot \text{maxAllowedStride} - x
+   $$
+   This multiplication must be done using 128-bit arithmetic to avoid overflow.
+
+4. Decide the answer using constant-time conditions:
+   - If $\text{minMovesLowerBound} = 1$:
+     - Answer is $1$ if $x \not\equiv 0 \pmod{k}$, else $2$
+   - Else if $k = 2$:
+     - Answer is $\text{minMovesLowerBound}$ if $\text{slack}$ is even, else $\text{minMovesLowerBound} + 1$
+   - Else ($k \ge 3$):
+     - Answer is $\text{minMovesLowerBound} + 1$ iff $\text{slack} = 1$ and $\text{maxAllowedStride} \equiv 1 \pmod{k}$
+     - Otherwise, answer is $\text{minMovesLowerBound}$
+
+**3. Code**
+```cpp
+#include <iostream>
+
+/**
+ * @brief Computes the minimum number of moves to reach exactly targetPosition.
+ *
+ * Each move advances by an integer strideLength such that:
+ * - 1 <= strideLength <= maxStride
+ * - strideLength is not divisible by forbiddenDivisor
+ *
+ * @param targetPosition The destination position x.
+ * @param forbiddenDivisor The integer k; strides divisible by k are forbidden.
+ * @param maxStride The integer m; maximum possible stride length.
+ * @return The minimum number of moves required to reach exactly targetPosition.
+ */
+static long long computeMinimumMoves(long long targetPosition, long long forbiddenDivisor, long long maxStride) {
+    long long maxAllowedStride = (maxStride % forbiddenDivisor == 0) ? (maxStride - 1) : maxStride;
+    long long minMovesLowerBound = (targetPosition + maxAllowedStride - 1) / maxAllowedStride;
+
+    if (minMovesLowerBound == 1) {
+        return (targetPosition % forbiddenDivisor != 0) ? 1LL : 2LL;
+    }
+
+    __int128 maxReachable = static_cast<__int128>(minMovesLowerBound) * static_cast<__int128>(maxAllowedStride);
+    long long slack = static_cast<long long>(maxReachable - targetPosition);
+
+    if (forbiddenDivisor == 2) {
+        return (slack % 2 == 0) ? minMovesLowerBound : (minMovesLowerBound + 1);
+    }
+
+    if (slack == 1 && (maxAllowedStride % forbiddenDivisor) == 1) {
+        return minMovesLowerBound + 1;
+    }
+
+    return minMovesLowerBound;
+}
+
+int main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int testCaseCount;
+    std::cin >> testCaseCount;
+
+    for (int testCaseIndex = 0; testCaseIndex < testCaseCount; ++testCaseIndex) {
+        long long targetPosition;
+        long long forbiddenDivisor;
+        long long maxStride;
+        std::cin >> targetPosition >> forbiddenDivisor >> maxStride;
+
+        std::cout << computeMinimumMoves(targetPosition, forbiddenDivisor, maxStride) << "\n";
+    }
+
+    return 0;
+}
+```
+
+**4. Code Explanation**
+
+For each test case, the program:
+
+- Computes `maxAllowedStride`, the largest stride $\le m$ that is not divisible by `forbiddenDivisor`.
+- Computes `minMovesLowerBound = ceil(targetPosition / maxAllowedStride)`, which is a necessary minimum because each move contributes at most `maxAllowedStride`.
+- Computes `slack = minMovesLowerBound * maxAllowedStride - targetPosition`, using `__int128` to avoid overflow.
+- Applies constant-time rules:
+  - If only one move is needed, it checks whether that single stride equals a forbidden multiple of `forbiddenDivisor`.
+  - If `forbiddenDivisor == 2`, only odd strides are allowed, so parity determines whether `minMovesLowerBound` moves are possible (equivalently, `slack` must be even).
+  - For `forbiddenDivisor >= 3`, the only obstruction is `slack == 1` together with `maxAllowedStride % forbiddenDivisor == 1`; otherwise `minMovesLowerBound` moves work.
+
+Example: $x=10, k=3, m=4$  
+`maxAllowedStride = 4`, `minMovesLowerBound = ceil(10/4)=3`, `slack = 12-10=2`.  
+Since $k \ge 3$ and not the obstructed case, the answer is $3$.
+
+**5. Time and Space Complexity**
+
+Time complexity: $O(1)$ per test case.  
+
+Space complexity: $O(1)$ extra space.
+
+**6. Conclusion**
+
+The solution computes a tight lower bound using the maximum allowed stride and then checks a small set of obstruction cases (parity for $k=2$, and one special slack pattern for $k \ge 3$). This yields a constant-time answer per test case while safely handling large values of $x$ via 128-bit intermediate arithmetic.

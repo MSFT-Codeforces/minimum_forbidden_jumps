@@ -1,0 +1,88 @@
+**Problem Statement**
+You are given two integers \(x\) and \(k\). A grasshopper starts at point \(0\) on the \(OX\) axis.
+
+In one move, it can jump an integer distance to the left or to the right, but the jump length must **not** be divisible by \(k\).
+
+For each test case, find the minimum number of moves needed to reach exactly point \(x\), and output any sequence of valid moves that achieves this minimum.
+
+It is guaranteed that an answer always exists under the given constraints.
+
+**Input Format**
+The first line contains an integer \(t\) (\(1 \le t \le 1000\)) — the number of test cases.
+
+Each of the next \(t\) lines contains two integers \(x\) and \(k\) (\(1 \le x \le 100\), \(2 \le k \le 100\)) — the target point and the jump constraint.
+
+**Output Format**
+For each test case:
+- Print an integer \(n\) — the minimum number of moves.
+- Print \(n\) integers \(a_1, a_2, \dots, a_n\), where each \(a_i\) is not divisible by \(k\).
+  - A positive value means a jump to the right, a negative value means a jump to the left.
+  - The sum \(a_1 + a_2 + \cdots + a_n\) must be exactly \(x\).
+
+Each jump length must be within \([-10^9, 10^9]\). It can be shown that for any optimal solution, there exists an optimal solution satisfying this bound.
+
+If there are multiple valid answers, print any of them.
+
+**Examples**
+Sample Input 1
+```
+3
+10 2
+10 3
+3 4
+```
+
+Sample Output 1
+```
+2
+7 3
+1
+10
+1
+3
+```
+
+**Editorial**
+If \(x\) is not divisible by \(k\), we can reach \(x\) in one move by jumping exactly \(x\). This move is valid because its length is not divisible by \(k\). Therefore, the minimum is \(1\).
+
+If \(x\) *is* divisible by \(k\), then one move is impossible (jumping \(x\) would be divisible by \(k\)). However, two moves are always enough:
+- Jump \(1\), then jump \(x-1\).
+Both jump lengths are not divisible by \(k\):
+- \(1\) is not divisible by any \(k > 1\),
+- if \(x\) is divisible by \(k\), then \(x-1\) cannot be divisible by \(k\) (two multiples of \(k\) differ by at least \(k\), not by \(1\)).
+
+Thus the answer is:
+- \(1\) move: \([x]\) if \(x \bmod k \ne 0\),
+- \(2\) moves: \([1,\, x-1]\) otherwise.
+
+**Code**
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    cin >> t;
+    while (t--) {
+        int x, k;
+        cin >> x >> k;
+
+        if (x % k != 0) {
+            cout << 1 << "\n";
+            cout << x << "\n";
+        } else if ((x - 1) % k != 0) {
+            cout << 2 << "\n";
+            cout << 1 << " " << x - 1 << "\n";
+        } else {
+            // This branch is not needed for the given constraints (k >= 2),
+            // but kept to match the common construction.
+            cout << 2 << "\n";
+            cout << -1 << " " << x + 1 << "\n";
+        }
+    }
+    return 0;
+}
+```

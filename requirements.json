@@ -1,0 +1,14 @@
+{
+  "title": "Minimum Forbidden Jumps",
+  "tags": [
+    "Dynamic Programming",
+    "Graph Algorithms",
+    "Greedy Algorithms",
+    "Algorithm Complexity and Big O Notation"
+  ],
+  "model_breaking": true,
+  "time": 1,
+  "space": 32,
+  "new_colab_link": "https://colab.research.google.com/drive/1q0V6X2srthwf8jekYtAiGLmsYX29hD3R",
+  "github_link": "https://github.com/MSFT-Codeforces/minimum_forbidden_jumps"
+}

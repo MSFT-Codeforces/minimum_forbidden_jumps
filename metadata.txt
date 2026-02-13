@@ -1,0 +1,9 @@
+# Metadata
+**Category:** - Coding
+**Topic:** - Competitive Programming
+**Subtopic:** - ["Dynamic Programming", "Graph Algorithms", "Greedy Algorithms", "Algorithm Complexity and Big O Notation"]
+**Difficulty:** - Hard
+**Languages:** - C++
+**Number of Approaches:** - 4, ($O(xm)$ -> $O(km)$ -> $O(m)$ -> $O(1)$)
+**Number of Chains:** - 7
+**Model-Breaking:** - True
